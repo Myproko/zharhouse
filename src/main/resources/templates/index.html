@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="ru">
+
+<head>
+
+  <meta charset="UTF-8">
+
+  <title>Коллекция Саши Жарова</title>
+
+  <style>
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+
+      margin: 0;
+
+      font-family: Arial, sans-serif;
+
+      background:
+              linear-gradient(
+                      rgba(0,0,0,0.5),
+                      rgba(0,0,0,0.7)
+              ),
+              url('/background.jpeg');
+
+      background-size: cover;
+
+      background-attachment: fixed;
+
+      color: white;
+    }
+    header {
+
+      text-align: center;
+
+      padding: 40px;
+
+      margin: 20px;
+
+      border-radius: 25px;
+
+      background: rgba(40,40,40,0.45);
+
+      backdrop-filter: blur(8px);
+    }
+    .title-box {
+
+      display: inline-block;
+
+      padding: 10px 25px;
+
+      background: transparent;
+
+      border-radius: 20px;
+
+      font-size: 48px;
+
+      font-style: italic;
+
+      font-family:
+              "Georgia",
+              "Times New Roman",
+              serif;
+
+      font-weight: 600;
+
+      color: #f5f1e8;
+
+      letter-spacing: 2px;
+
+      text-shadow:
+              0 4px 15px rgba(0,0,0,0.8);
+    }
+    .toolbar {
+
+      display: flex;
+
+      justify-content: center;
+
+      align-items: center;
+
+      flex-wrap: wrap;
+
+      gap: 15px;
+
+      padding: 25px;
+
+      backdrop-filter: blur(10px);
+
+      background: rgba(255,255,255,0.1);
+    }
+
+    input, select, button {
+
+      padding: 12px;
+
+      border-radius: 10px;
+
+      border: none;
+
+      font-size: 16px;
+    }
+
+    input, select {
+
+      min-width: 220px;
+    }
+
+    button {
+
+      cursor: pointer;
+
+      background: rgba(255,255,255,0.2);
+
+      color: white;
+
+      transition: 0.3s;
+    }
+
+    button:hover {
+
+      background: rgba(255,255,255,0.4);
+
+      transform: scale(1.05);
+    }
+
+    .container {
+
+      display: flex;
+
+      flex-wrap: wrap;
+
+      justify-content: center;
+
+      gap: 30px;
+
+      padding: 40px;
+    }
+
+    .card {
+
+      width: 280px;
+
+      border-radius: 18px;
+
+      overflow: hidden;
+
+      background: rgba(255,255,255,0.12);
+
+      backdrop-filter: blur(12px);
+
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+
+      transition: 0.35s;
+
+      animation: fadeIn 0.7s ease;
+    }
+
+    .card:hover {
+
+      transform:
+              translateY(-10px)
+              scale(1.03);
+    }
+
+    .card img {
+
+      width: 100%;
+
+      height: 280px;
+
+      object-fit: cover;
+
+      cursor: pointer;
+    }
+
+    .card-content {
+
+      padding: 18px;
+    }
+
+    .title {
+
+      font-size: 22px;
+
+      font-weight: bold;
+
+      margin-bottom: 10px;
+    }
+
+    .stats-box {
+
+      max-width: 900px;
+
+      margin: 20px auto;
+
+      padding: 25px;
+
+      border-radius: 15px;
+
+      background: rgba(255,255,255,0.12);
+
+      backdrop-filter: blur(10px);
+
+      display: none;
+
+      white-space: pre-line;
+
+      line-height: 1.7;
+    }
+
+    /* ===== FULLSCREEN IMAGE ===== */
+
+    .modal {
+
+      display: none;
+
+      position: fixed;
+
+      z-index: 1000;
+
+      left: 0;
+      top: 0;
+
+      width: 100%;
+      height: 100%;
+
+      background: rgba(0,0,0,0.92);
+
+      justify-content: center;
+
+      align-items: center;
+
+      animation: fadeIn 0.3s;
+    }
+
+    .modal img {
+
+      max-width: 90%;
+
+      max-height: 90%;
+
+      border-radius: 15px;
+
+      box-shadow: 0 0 30px rgba(255,255,255,0.3);
+    }
+
+    .close {
+
+      position: absolute;
+
+      top: 30px;
+
+      right: 40px;
+
+      font-size: 45px;
+
+      color: white;
+
+      cursor: pointer;
+    }
+
+    /* ===== ANIMATION ===== */
+
+    @keyframes fadeIn {
+
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+  </style>
+
+</head>
+
+<body>
+
+<header>
+
+  <div class="title-box">
+
+    Коллекция Саши Жарова
+
+  </div>
+
+</header>
+
+<div class="toolbar">
+
+  <input
+          type="text"
+          id="searchInput"
+          placeholder="Поиск..."
+  >
+
+  <select id="typeFilter">
+
+    <option value="all">Все категории</option>
+
+    <option value="Картина">Картины</option>
+
+    <option value="Минерал">Минералы</option>
+
+    <option value="Памятные_вещи">Памятные вещи</option>
+
+    <option value="Скульптура">Скульптуры</option>
+
+  </select>
+
+  <button onclick="sortByYear()">
+    Сортировка
+  </button>
+
+  <button onclick="toggleStats()">
+    Статистика
+  </button>
+
+</div>
+
+<div class="stats-box" id="statsBox"></div>
+
+<div class="container" id="container"></div>
+
+<!-- FULLSCREEN -->
+
+<div class="modal" id="imageModal">
+
+    <span class="close" onclick="closeModal()">
+        &times;
+    </span>
+
+  <img id="modalImage">
+
+</div>
+
+<script>
+
+  let collectibles = [];
+
+  let sorted = false;
+
+  fetch('/collectibles')
+
+          .then(response => response.json())
+
+          .then(data => {
+
+            collectibles = data;
+
+            renderCards(data);
+          });
+
+  function renderCards(data) {
+
+    const container =
+            document.getElementById('container');
+
+    container.innerHTML = '';
+
+    data.forEach(item => {
+
+      const card =
+              document.createElement('div');
+
+      card.className = 'card';
+
+      const image =
+              item.image
+                      ? `/images/${item.image}`
+                      : '/auction_icon.png';
+
+      const title =
+              item.title ||
+              item.objectType ||
+              'Без названия';
+
+      card.innerHTML = `
+
+                <img
+                    src="${image}"
+                    alt=""
+                    onclick="openModal('${image}')"
+                >
+
+                <div class="card-content">
+
+                    <div class="title">
+                        ${title}
+                    </div>
+
+                    <p><b>Тип:</b> ${item.type}</p>
+
+                    <p><b>Год:</b> ${item.yearOfOrigin}</p>
+
+                    <p><b>Состояние:</b> ${item.condition}</p>
+
+                    <p><b>Владелец:</b> ${item.ownerName}</p>
+
+                </div>
+            `;
+
+      container.appendChild(card);
+    });
+  }
+
+  // ===== ПОИСК =====
+
+  document
+          .getElementById('searchInput')
+
+          .addEventListener('input', applyFilters);
+
+  document
+          .getElementById('typeFilter')
+
+          .addEventListener('change', applyFilters);
+
+  function applyFilters() {
+
+    const search =
+            document.getElementById('searchInput')
+                    .value
+                    .toLowerCase();
+
+    const type =
+            document.getElementById('typeFilter')
+                    .value;
+
+    let filtered =
+            collectibles.filter(item => {
+
+              const title =
+                      (item.title ||
+                              item.objectType ||
+                              '')
+                              .toLowerCase();
+
+              const matchesSearch =
+                      title.includes(search);
+
+              const matchesType =
+                      type === 'all' ||
+                      item.type === type;
+
+              return matchesSearch && matchesType;
+            });
+
+    renderCards(filtered);
+  }
+
+  // ===== СОРТИРОВКА =====
+
+  function sortByYear() {
+
+    sorted = !sorted;
+
+    collectibles.sort((a, b) => {
+
+      if (sorted) {
+        return a.yearAsInt - b.yearAsInt;
+      }
+
+      return b.yearAsInt - a.yearAsInt;
+    });
+
+    applyFilters();
+  }
+
+  // ===== СТАТИСТИКА =====
+
+  function toggleStats() {
+
+    const box =
+            document.getElementById('statsBox');
+
+    if (box.style.display === 'block') {
+
+      box.style.display = 'none';
+
+      return;
+    }
+
+    fetch('/statistics')
+
+            .then(response => response.text())
+
+            .then(text => {
+
+              box.innerText = text;
+
+              box.style.display = 'block';
+            });
+  }
+
+  // ===== FULLSCREEN =====
+
+  function openModal(image) {
+
+    document.getElementById('imageModal')
+            .style.display = 'flex';
+
+    document.getElementById('modalImage')
+            .src = image;
+  }
+
+  function closeModal() {
+
+    document.getElementById('imageModal')
+            .style.display = 'none';
+  }
+
+  // ESC close
+
+  document.addEventListener('keydown', e => {
+
+    if (e.key === 'Escape') {
+
+      closeModal();
+    }
+  });
+
+</script>
+
+</body>
+</html>
